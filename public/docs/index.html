@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TOADMobile API Docs</title>
+    <style>
+        :root{
+            --bg:#0b1220;--card:#111a2e;--text:#e6eefc;--muted:#9bb0d1;--border:rgba(255,255,255,.08);
+            --accent:#4ea1ff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+            --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+            --sans:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+        }
+        *{box-sizing:border-box}
+        body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text)}
+        a{color:var(--accent);text-decoration:none}
+        .wrap{max-width:1100px;margin:26px auto;padding:0 18px}
+        .top{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+        .h1{font-size:22px;font-weight:900}
+        .small{font-size:12px;color:var(--muted)}
+        .pill{font-size:12px;border:1px solid var(--border);padding:6px 10px;border-radius:999px;color:var(--muted)}
+        .ok{color:var(--ok);font-weight:900}
+        .bad{color:var(--bad);font-weight:900}
+        .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+        @media (max-width:900px){.grid{grid-template-columns:1fr}}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+        h2{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+        h3{margin:14px 0 8px;font-size:14px}
+        .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        .label{color:var(--muted);font-size:13px}
+        .value{font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.03)}
+        .sep{height:1px;background:var(--border);margin:12px 0}
+        pre{margin:10px 0 0;padding:12px;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.25);overflow:auto}
+        code{font-family:var(--mono);font-size:12px;color:#dbeafe}
+        .endpoint{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+        .method{font-family:var(--mono);font-weight:900;font-size:12px;padding:4px 8px;border-radius:10px;border:1px solid var(--border)}
+        .mGET{color:#8fd3ff}.mPOST{color:#ffb86b}
+        .path{font-family:var(--mono);font-size:13px}
+        .note{border-left:3px solid rgba(78,161,255,.6);padding:10px 12px;background:rgba(78,161,255,.08);border-radius:12px;margin-top:10px}
+        .btn{cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px}
+        .btn:hover{border-color:rgba(255,255,255,.18)}
+        ul{margin:8px 0 0 18px;color:var(--text)}
+        li{margin:6px 0}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <div>
+            <div class="h1">TOADMobile API Documentation</div>
+            <div class="small">Login (PIN), message feed (broadcast + targeted + MOTD), acknowledgements audit trail, GPS tracking ingest.</div>
+        </div>
+        <div class="row">
+            <span class="pill" id="statusPill">Loading…</span>
+            <button class="btn" id="reloadBtn">Reload</button>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Overview</h2>
+
+            <div class="row" style="margin-bottom:10px;">
+                <div class="label">Base URL</div>
+                <div class="value" id="baseUrl">(loading)</div>
+            </div>
+
+            <div class="row" style="margin-bottom:10px;">
+                <div class="label">Auth</div>
+                <div class="value">Authorization: Bearer &lt;token&gt;</div>
+            </div>
+
+            <div class="note">
+                <div style="font-weight:900;margin-bottom:6px;">Important</div>
+                <div class="small">
+                    Sanctum tokens look like <span class="value">ID|HASH</span>. The <b>|</b> is required.
+                    In Postman, always copy/paste the token fully.
+                </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <h2>Seeded Test Data</h2>
+            <ul>
+                <li><span class="value">5</span> fake drivers (phone + 4-digit PIN)</li>
+                <li><span class="value">Safety Reminder</span> (broadcast)</li>
+                <li><span class="value">Route Change</span> (targeted to drivers <span class="value">+15550000001</span> and <span class="value">+15550000002</span>)</li>
+                <li><span class="value">MOTD</span> (10 broadcast messages)</li>
+            </ul>
+
+            <div class="sep"></div>
+
+            <h2>Step-by-step Testing Flow</h2>
+            <ol style="margin:8px 0 0 18px;">
+                <li>Login (get token)</li>
+                <li>Get messages (confirm broadcast + targeted)</li>
+                <li>Acknowledge a message (creates audit record)</li>
+                <li>Send GPS ping (creates GPS record)</li>
+            </ol>
+
+            <pre><code id="quickStart"># Loading…</code></pre>
+        </div>
+
+        <div class="card">
+            <h2>Postman Setup (Local)</h2>
+            <div class="small">
+                <b>Environment</b>: create <span class="value">TOADMobile Local</span> with:
+                <ul>
+                    <li><span class="value">base_url</span> = <span class="value">http://127.0.0.1:8000</span></li>
+                    <li><span class="value">token</span> = (empty)</li>
+                </ul>
+                <div style="margin-top:10px;">
+                    <b>Login request Tests tab:</b>
+                </div>
+            </div>
+            <pre><code>let json = pm.response.json();
+pm.environment.set("token", json.token);</code></pre>
+
+            <div class="small" style="margin-top:10px;">
+                For protected endpoints set header:
+                <div class="value" style="display:inline-block;margin-top:6px;">Authorization: Bearer {{token}}</div>
+            </div>
+
+            <div class="sep"></div>
+
+            <h2>Live JSON Source</h2>
+            <div class="small">This page is backed by:</div>
+            <div class="value" id="jsonEndpoint">/api/toadmobile/docs</div>
+            <pre><code id="rawJson">{}</code></pre>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+        <h2>Endpoints</h2>
+
+        <div class="endpoint">
+            <div class="row" style="justify-content:space-between;">
+                <div class="row">
+                    <span class="method mPOST">POST</span>
+                    <span class="path">/api/toadmobile/login</span>
+                </div>
+                <div class="small">Public</div>
+            </div>
+            <div class="small" style="margin-top:8px;">
+                Login with phone + 4-digit PIN. Returns Bearer token.
+            </div>
+            <pre><code>{
+  "phone": "+15550000001",
+  "pin": "1234"
+}</code></pre>
+            <div class="small" style="margin-top:10px;">Example response:</div>
+            <pre><code>{
+  "token": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "driver": {
+    "id": 1,
+    "name": "Test Driver 1",
+    "phone": "+15550000001"
+  }
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+            <div class="row" style="justify-content:space-between;">
+                <div class="row">
+                    <span class="method mGET">GET</span>
+                    <span class="path">/api/toadmobile/messages</span>
+                </div>
+                <div class="small">Bearer token required</div>
+            </div>
+            <div class="small" style="margin-top:8px;">
+                Returns all broadcast messages + targeted messages assigned to this driver.
+                Each message includes <span class="value">acknowledged</span>.
+            </div>
+            <pre><code># Headers
+Accept: application/json
+Authorization: Bearer &lt;token&gt;</code></pre>
+            <div class="small" style="margin-top:10px;">Example response:</div>
+            <pre><code>{
+  "messages": [
+    {
+      "id": 1,
+      "title": "Safety Reminder",
+      "body": "Wear PPE at all times while on site.",
+      "severity": "warning",
+      "broadcast": true,
+      "created_at": "2026-02-05T17:37:55+00:00",
+      "acknowledged": false
+    },
+    {
+      "id": 2,
+      "title": "Route Change",
+      "body": "Do NOT enter Gate B. Use Gate A only until further notice.",
+      "severity": "critical",
+      "broadcast": false,
+      "created_at": "2026-02-05T17:37:55+00:00",
+      "acknowledged": false
+    },
+    {
+      "id": 10,
+      "title": "MOTD",
+      "body": "Embrace the void; conquer the code.",
+      "severity": "info",
+      "broadcast": true,
+      "acknowledged": false
+    }
+  ]
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+            <div class="row" style="justify-content:space-between;">
+                <div class="row">
+                    <span class="method mPOST">POST</span>
+                    <span class="path">/api/toadmobile/messages/{messageId}/ack</span>
+                </div>
+                <div class="small">Bearer token required</div>
+            </div>
+            <div class="small" style="margin-top:8px;">
+                Driver acknowledges an alert/message. Creates an audit record (who/when/where).
+            </div>
+            <pre><code>{
+  "ack_at": "2026-02-05T10:10:10Z",
+  "lat": 40.1772,
+  "lon": 44.5035,
+  "speed": 12.4,
+  "direction": 90,
+  "battery": 67.2,
+  "elevation": 980.5,
+  "meta": {
+    "device": "android",
+    "app_ver": "1.0.0"
+  }
+}</code></pre>
+            <div class="small" style="margin-top:10px;">Example response:</div>
+            <pre><code>{
+  "ok": true,
+  "ack": {
+    "id": 1,
+    "message_id": 1,
+    "driver_id": 1,
+    "ack_at": "2026-02-05T10:10:10+00:00"
+  }
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+            <div class="row" style="justify-content:space-between;">
+                <div class="row">
+                    <span class="method mPOST">POST</span>
+                    <span class="path">/api/toadmobile/gps</span>
+                </div>
+                <div class="small">Bearer token required</div>
+            </div>
+            <div class="small" style="margin-top:8px;">
+                Mobile app sends GPS points. Server inserts into <span class="value">gps_tracks</span>.
+            </div>
+            <pre><code>{
+  "payload": {
+    "fix_at": "2026-02-05T10:15:00Z",
+    "lat": 40.1772,
+    "lon": 44.5035,
+    "speed": 15,
+    "direction": 110,
+    "battery": 66.9,
+    "elevation": 979.1
+  }
+}</code></pre>
+            <div class="small" style="margin-top:10px;">Example response:</div>
+            <pre><code>{
+  "ok": true,
+  "id": 1
+}</code></pre>
+        </div>
+
+        <div class="endpoint">
+            <div class="row" style="justify-content:space-between;">
+                <div class="row">
+                    <span class="method mGET">GET</span>
+                    <span class="path">/api/toadmobile/docs</span>
+                </div>
+                <div class="small">Public</div>
+            </div>
+            <div class="small" style="margin-top:8px;">
+                JSON docs used by this page. Helpful for programmatic integration.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+        <h2>PowerShell Testing (Windows)</h2>
+        <div class="small">PowerShell uses <span class="value">Invoke-WebRequest</span>. Example below shows full flow.</div>
+        <pre><code># 1) LOGIN
+$login = Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/api/toadmobile/login" `
+  -Method POST `
+  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json" } `
+  -Body '{"phone":"+15550000001","pin":"1234"}' `
+  -UseBasicParsing
+
+$token = ($login.Content | ConvertFrom-Json).token
+"TOKEN=$token"
+
+# 2) GET MESSAGES
+(Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/api/toadmobile/messages" `
+  -Method GET `
+  -Headers @{ "Accept"="application/json"; "Authorization"="Bearer $token" } `
+  -UseBasicParsing
+).Content
+
+# 3) ACK MESSAGE ID 1
+(Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/api/toadmobile/messages/1/ack" `
+  -Method POST `
+  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json"; "Authorization"="Bearer $token" } `
+  -Body '{"ack_at":"2026-02-05T10:10:10Z","lat":40.1772,"lon":44.5035}' `
+  -UseBasicParsing
+).Content
+
+# 4) GPS PING
+(Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/api/toadmobile/gps" `
+  -Method POST `
+  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json"; "Authorization"="Bearer $token" } `
+  -Body '{"payload":{"fix_at":"2026-02-05T10:15:00Z","lat":40.1772,"lon":44.5035,"speed":15,"direction":110,"battery":66.9,"elevation":979.1}}' `
+  -UseBasicParsing
+).Content</code></pre>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+        <h2>Common Problems</h2>
+        <ul>
+            <li><b>401 Unauthenticated</b>: token missing or wrong. Sanctum tokens must include <span class="value">|</span> like <span class="value">1|abc...</span>.</li>
+            <li><b>Postman token not sent</b>: add header manually: <span class="value">Authorization: Bearer &lt;token&gt;</span> or use environment + Tests script to store token.</li>
+            <li><b>422 Validation</b>: payload missing required fields or bad types (lat/lon must be numbers).</li>
+        </ul>
+    </div>
+
+</div>
+
+<script>
+    function guessApiBase(){ return location.origin + "/api"; }
+
+    async function loadLiveJson(){
+        const pill = document.getElementById('statusPill');
+        const apiBase = guessApiBase();
+        document.getElementById('baseUrl').textContent = apiBase;
+        const jsonUrl = apiBase + "/toadmobile/docs";
+
+        try{
+            const res = await fetch(jsonUrl, { headers: { "Accept": "application/json" } });
+            const text = await res.text();
+            document.getElementById('rawJson').textContent = text;
+
+            if(!res.ok){
+                pill.textContent = "Failed (" + res.status + ")";
+                pill.className = "pill bad";
+                return;
+            }
+
+            pill.textContent = "Loaded";
+            pill.className = "pill ok";
+
+            // Also fill quick start
+            document.getElementById('quickStart').textContent =
+                `# 1) LOGIN
+curl -X POST "${apiBase}/toadmobile/login" \\
+  -H "Accept: application/json" \\
+  -H "Content-Type: application/json" \\
+  -d '{"phone":"+15550000001","pin":"1234"}'
+
+# 2) GET MESSAGES
+curl -X GET "${apiBase}/toadmobile/messages" \\
+  -H "Accept: application/json" \\
+  -H "Authorization: Bearer <token>"
+
+# 3) ACK MESSAGE
+curl -X POST "${apiBase}/toadmobile/messages/1/ack" \\
+  -H "Accept: application/json" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer <token>" \\
+  -d '{"ack_at":"2026-02-05T10:10:10Z","lat":40.1772,"lon":44.5035}'
+
+# 4) GPS PING
+curl -X POST "${apiBase}/toadmobile/gps" \\
+  -H "Accept: application/json" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer <token>" \\
+  -d '{"payload":{"fix_at":"2026-02-05T10:15:00Z","lat":40.1772,"lon":44.5035,"speed":15,"direction":110,"battery":66.9,"elevation":979.1}}'`;
+        }catch(e){
+            pill.textContent = "Error";
+            pill.className = "pill bad";
+            document.getElementById('rawJson').textContent = String(e);
+        }
+    }
+
+    document.getElementById('reloadBtn').addEventListener('click', loadLiveJson);
+    loadLiveJson();
+</script>
+</body>
+</html>
