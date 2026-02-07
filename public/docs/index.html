@@ -4,398 +4,875 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>TOADMobile API Docs</title>
+
     <style>
         :root{
-            --bg:#0b1220;--card:#111a2e;--text:#e6eefc;--muted:#9bb0d1;--border:rgba(255,255,255,.08);
-            --accent:#4ea1ff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+            --bg:#070b14;
+            --bg2:#0b1220;
+            --panel:#0e172a;
+            --card:#0f1b33;
+            --card2:#0c162b;
+            --text:#e6eefc;
+            --muted:#a6b6d6;
+            --muted2:#7f96c4;
+            --border:rgba(255,255,255,.08);
+            --border2:rgba(255,255,255,.12);
+
+            --accent:#4ea1ff;
+            --accent2:#7c3aed;
+            --ok:#22c55e;
+            --warn:#f59e0b;
+            --bad:#ef4444;
+            --info:#38bdf8;
+
             --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
             --sans:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+
+            --shadow: 0 10px 30px rgba(0,0,0,.35);
+            --radius: 18px;
+            --radius2: 14px;
         }
+
         *{box-sizing:border-box}
-        body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text)}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:var(--sans);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(78,161,255,.22), transparent 55%),
+                radial-gradient(900px 500px at 90% 0%, rgba(124,58,237,.18), transparent 60%),
+                linear-gradient(180deg, var(--bg), var(--bg2));
+            color:var(--text);
+        }
         a{color:var(--accent);text-decoration:none}
-        .wrap{max-width:1100px;margin:26px auto;padding:0 18px}
-        .top{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
-        .h1{font-size:22px;font-weight:900}
-        .small{font-size:12px;color:var(--muted)}
-        .pill{font-size:12px;border:1px solid var(--border);padding:6px 10px;border-radius:999px;color:var(--muted)}
-        .ok{color:var(--ok);font-weight:900}
-        .bad{color:var(--bad);font-weight:900}
-        .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
-        @media (max-width:900px){.grid{grid-template-columns:1fr}}
-        .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
-        h2{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-        h3{margin:14px 0 8px;font-size:14px}
-        .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-        .label{color:var(--muted);font-size:13px}
-        .value{font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.03)}
+        a:hover{text-decoration:underline}
+        .container{max-width:1200px;margin:0 auto;padding:22px 16px 40px}
+
+        /* Top bar / hero */
+        .hero{
+            display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+            padding:18px 18px 16px;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+            box-shadow:var(--shadow);
+            position:sticky; top:0; z-index:10;
+            backdrop-filter: blur(8px);
+        }
+        .title{display:flex;flex-direction:column;gap:6px}
+        .title h1{margin:0;font-size:22px;font-weight:950;letter-spacing:.2px}
+        .subtitle{color:var(--muted);font-size:12.5px;line-height:1.35}
+        .metaRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+        .pill{
+            display:inline-flex;align-items:center;gap:8px;
+            font-size:12px;border:1px solid var(--border);
+            padding:7px 10px;border-radius:999px;color:var(--muted);
+            background:rgba(255,255,255,.03);
+        }
+        .dot{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.25)}
+        .pill.ok{color:var(--ok);border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+        .pill.ok .dot{background:var(--ok)}
+        .pill.bad{color:var(--bad);border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08)}
+        .pill.bad .dot{background:var(--bad)}
+        .pill.warn{color:var(--warn);border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+        .pill.warn .dot{background:var(--warn)}
+
+        .btn{
+            cursor:pointer;border:1px solid var(--border2);
+            background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+            color:var(--text);
+            border-radius:12px;padding:9px 12px;font-weight:850;font-size:13px;
+        }
+        .btn:hover{border-color:rgba(255,255,255,.22)}
+        .btn:active{transform:translateY(1px)}
+        .btn.secondary{background:rgba(255,255,255,.03);border-color:var(--border)}
+        .btnRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+        /* Layout */
+        .layout{display:grid;grid-template-columns:280px 1fr;gap:14px;margin-top:14px}
+        @media (max-width:980px){ .layout{grid-template-columns:1fr} .hero{position:relative} }
+
+        /* Sidebar */
+        .side{
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+            box-shadow:var(--shadow);
+            padding:14px;
+            height:fit-content;
+            position:sticky; top:92px;
+        }
+        @media (max-width:980px){ .side{position:relative; top:auto} }
+        .side h2{margin:0 0 10px;font-size:12px;color:var(--muted2);font-weight:900;text-transform:uppercase;letter-spacing:.12em}
+        .nav{display:flex;flex-direction:column;gap:6px}
+        .nav a{
+            display:flex;align-items:center;justify-content:space-between;
+            padding:10px 10px;border-radius:12px;
+            border:1px solid transparent;
+            color:var(--text); text-decoration:none;
+            background:rgba(255,255,255,.02);
+        }
+        .nav a:hover{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+        .tag{
+            font-family:var(--mono);font-size:11px;
+            padding:3px 7px;border-radius:999px;border:1px solid var(--border);
+            color:var(--muted);
+            background:rgba(0,0,0,.18);
+        }
+
+        /* Main content cards */
+        .main{display:flex;flex-direction:column;gap:14px}
+        .card{
+            background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            padding:14px;
+            box-shadow:var(--shadow);
+        }
+        .cardHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .card h2{
+            margin:0;
+            font-size:12px;color:var(--muted2);font-weight:900;text-transform:uppercase;letter-spacing:.12em
+        }
+        .small{font-size:12.5px;color:var(--muted);line-height:1.45}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+        @media (max-width:980px){ .grid2{grid-template-columns:1fr} }
+        .kpi{display:flex;flex-direction:column;gap:6px}
+        .label{color:var(--muted);font-size:12px}
+        .value{
+            font-family:var(--mono);
+            font-size:12.5px;
+            padding:8px 10px;
+            border:1px solid var(--border);
+            border-radius:12px;
+            background:rgba(0,0,0,.18);
+            overflow:auto;
+            white-space:nowrap;
+            max-width:100%;
+        }
+        .note{
+            border:1px solid rgba(78,161,255,.28);
+            background:rgba(78,161,255,.08);
+            border-radius:14px;
+            padding:10px 12px;
+            margin-top:10px;
+        }
+        .note strong{display:block;margin-bottom:4px}
         .sep{height:1px;background:var(--border);margin:12px 0}
-        pre{margin:10px 0 0;padding:12px;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.25);overflow:auto}
-        code{font-family:var(--mono);font-size:12px;color:#dbeafe}
-        .endpoint{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
-        .method{font-family:var(--mono);font-weight:900;font-size:12px;padding:4px 8px;border-radius:10px;border:1px solid var(--border)}
-        .mGET{color:#8fd3ff}.mPOST{color:#ffb86b}
-        .path{font-family:var(--mono);font-size:13px}
-        .note{border-left:3px solid rgba(78,161,255,.6);padding:10px 12px;background:rgba(78,161,255,.08);border-radius:12px;margin-top:10px}
-        .btn{cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px}
-        .btn:hover{border-color:rgba(255,255,255,.18)}
-        ul{margin:8px 0 0 18px;color:var(--text)}
-        li{margin:6px 0}
+
+        /* Endpoint cards */
+        .endpoint{
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.12));
+            overflow:hidden;
+        }
+        .epTop{
+            display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+            padding:12px 12px 10px;
+            background:linear-gradient(90deg, rgba(78,161,255,.12), transparent 55%);
+            border-bottom:1px solid var(--border);
+        }
+        .epLeft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .method{
+            font-family:var(--mono);
+            font-weight:950;
+            font-size:12px;
+            padding:6px 10px;
+            border-radius:999px;
+            border:1px solid var(--border2);
+            background:rgba(255,255,255,.03);
+            letter-spacing:.4px;
+        }
+        .mGET{color:#8fd3ff}
+        .mPOST{color:#ffb86b}
+        .path{
+            font-family:var(--mono);
+            font-size:13px;
+            padding:6px 10px;
+            border-radius:12px;
+            border:1px solid var(--border);
+            background:rgba(0,0,0,.18);
+        }
+        .badge{
+            font-size:12px;
+            padding:6px 10px;border-radius:999px;
+            border:1px solid var(--border);
+            color:var(--muted);
+            background:rgba(255,255,255,.02);
+        }
+        .badge.public{color:var(--info);border-color:rgba(56,189,248,.25);background:rgba(56,189,248,.06)}
+        .badge.auth{color:var(--warn);border-color:rgba(245,158,11,.25);background:rgba(245,158,11,.06)}
+
+        .epBody{padding:12px}
+        .epDesc{margin:0 0 10px;color:var(--muted);font-size:12.5px;line-height:1.45}
+
+        /* Param table */
+        table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px}
+        th,td{padding:10px 10px;vertical-align:top}
+        th{
+            font-size:11px;color:var(--muted2);
+            text-transform:uppercase;letter-spacing:.12em;font-weight:900;
+            border-bottom:1px solid var(--border);
+        }
+        td{border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text)}
+        tr:last-child td{border-bottom:none}
+        .tType{font-family:var(--mono);font-size:12px;color:#dbeafe}
+        .tReq{font-size:12px;color:var(--muted)}
+        .req{color:var(--warn);font-weight:900}
+        .opt{color:var(--muted)}
+        .tNote{color:var(--muted);font-size:12px}
+
+        /* Code blocks + tabs */
+        .codeWrap{
+            border:1px solid var(--border);
+            border-radius:var(--radius2);
+            background:rgba(0,0,0,.22);
+            overflow:hidden;
+            margin-top:10px;
+        }
+        .tabs{
+            display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+            padding:8px 8px;
+            border-bottom:1px solid var(--border);
+            background:rgba(255,255,255,.02);
+        }
+        .tab{
+            border:1px solid var(--border);
+            background:rgba(255,255,255,.02);
+            color:var(--muted);
+            padding:6px 10px;border-radius:999px;
+            font-size:12px;font-weight:900;
+            cursor:pointer;
+        }
+        .tab.active{color:var(--text);border-color:rgba(78,161,255,.35);background:rgba(78,161,255,.10)}
+        .copyBtn{
+            margin-left:auto;
+            border:1px solid var(--border2);
+            background:rgba(255,255,255,.03);
+            color:var(--text);
+            padding:6px 10px;border-radius:10px;
+            font-size:12px;font-weight:900;
+            cursor:pointer;
+        }
+        .copyBtn:hover{border-color:rgba(255,255,255,.22)}
+        pre{margin:0;padding:12px;overflow:auto}
+        code{
+            font-family:var(--mono);
+            font-size:12px;
+            color:#dbeafe;
+            line-height:1.45;
+        }
+
+        /* Collapsible */
+        details{margin-top:10px}
+        details summary{
+            cursor:pointer;
+            list-style:none;
+            display:flex;align-items:center;gap:10px;
+            padding:10px 12px;border-radius:14px;
+            border:1px solid var(--border);
+            background:rgba(255,255,255,.02);
+            font-weight:900;
+            color:var(--text);
+        }
+        details summary::-webkit-details-marker{display:none}
+        .chev{display:inline-block;transition:transform .18s ease}
+        details[open] .chev{transform:rotate(90deg)}
+        .summaryHint{margin-left:auto;font-size:12px;color:var(--muted);font-weight:800}
+
+        .foot{margin-top:14px;color:var(--muted);font-size:12px;text-align:center}
     </style>
 </head>
+
 <body>
-<div class="wrap">
-    <div class="top">
-        <div>
-            <div class="h1">TOADMobile API Documentation</div>
-            <div class="small">Login (PIN), message feed (broadcast + targeted + MOTD), acknowledgements audit trail, GPS tracking ingest.</div>
+<div class="container">
+    <div class="hero">
+        <div class="title">
+            <h1>TOADMobile API Documentation</h1>
+            <div class="subtitle">
+                PIN login (Sanctum), message feed (broadcast + targeted + MOTD), acknowledgements audit trail, GPS tracking ingest.
+            </div>
         </div>
-        <div class="row">
-            <span class="pill" id="statusPill">Loading…</span>
-            <button class="btn" id="reloadBtn">Reload</button>
+
+        <div class="metaRow">
+            <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Loading…</span></span>
+            <button class="btn secondary" id="copyBaseBtn" type="button">Copy Base URL</button>
+            <button class="btn" id="reloadBtn" type="button">Reload</button>
         </div>
     </div>
 
-    <div class="grid">
-        <div class="card">
-            <h2>Overview</h2>
-
-            <div class="row" style="margin-bottom:10px;">
-                <div class="label">Base URL</div>
-                <div class="value" id="baseUrl">(loading)</div>
-            </div>
-
-            <div class="row" style="margin-bottom:10px;">
-                <div class="label">Auth</div>
-                <div class="value">Authorization: Bearer &lt;token&gt;</div>
-            </div>
-
-            <div class="note">
-                <div style="font-weight:900;margin-bottom:6px;">Important</div>
-                <div class="small">
-                    Sanctum tokens look like <span class="value">ID|HASH</span>. The <b>|</b> is required.
-                    In Postman, always copy/paste the token fully.
-                </div>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="side">
+            <h2>Navigation</h2>
+            <div class="nav">
+                <a href="#overview">Overview <span class="tag">base</span></a>
+                <a href="#quickstart">Quick Start <span class="tag">curl</span></a>
+                <a href="#postman">Postman <span class="tag">env</span></a>
+                <a href="#endpoints">Endpoints <span class="tag">api</span></a>
+                <a href="#livejson">Live JSON <span class="tag">/docs</span></a>
+                <a href="#powershell">PowerShell <span class="tag">win</span></a>
+                <a href="#problems">Common Problems <span class="tag">debug</span></a>
             </div>
 
             <div class="sep"></div>
 
-            <h2>Seeded Test Data</h2>
-            <ul>
-                <li><span class="value">5</span> fake drivers (phone + 4-digit PIN)</li>
-                <li><span class="value">Safety Reminder</span> (broadcast)</li>
-                <li><span class="value">Route Change</span> (targeted to drivers <span class="value">+15550000001</span> and <span class="value">+15550000002</span>)</li>
-                <li><span class="value">MOTD</span> (10 broadcast messages)</li>
-            </ul>
-
-            <div class="sep"></div>
-
-            <h2>Step-by-step Testing Flow</h2>
-            <ol style="margin:8px 0 0 18px;">
-                <li>Login (get token)</li>
-                <li>Get messages (confirm broadcast + targeted)</li>
-                <li>Acknowledge a message (creates audit record)</li>
-                <li>Send GPS ping (creates GPS record)</li>
-            </ol>
-
-            <pre><code id="quickStart"># Loading…</code></pre>
-        </div>
-
-        <div class="card">
-            <h2>Postman Setup (Local)</h2>
+            <h2>Auth Reminder</h2>
             <div class="small">
-                <b>Environment</b>: create <span class="value">TOADMobile Local</span> with:
-                <ul>
-                    <li><span class="value">base_url</span> = <span class="value">http://127.0.0.1:8000</span></li>
-                    <li><span class="value">token</span> = (empty)</li>
-                </ul>
-                <div style="margin-top:10px;">
-                    <b>Login request Tests tab:</b>
+                Send:
+                <div class="value" style="margin-top:8px;">Authorization: Bearer &lt;token&gt;</div>
+                <div class="note" style="margin-top:10px">
+                    <strong>Sanctum token format</strong>
+                    Tokens look like <span class="value">ID|HASH</span>.
+                    The <b>|</b> is required — copy/paste the whole token.
                 </div>
             </div>
-            <pre><code>let json = pm.response.json();
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <!-- Overview -->
+            <section class="card" id="overview">
+                <div class="cardHeader">
+                    <h2>Overview</h2>
+                    <div class="btnRow">
+                        <span class="pill" title="Docs are pinned to the LIVE base URL"><span class="dot"></span><span id="envText">Live base</span></span>
+                    </div>
+                </div>
+
+                <div class="grid2">
+                    <div class="kpi">
+                        <div class="label">Base URL</div>
+                        <div class="value" id="baseUrl">(loading)</div>
+                        <div class="small" style="margin-top:6px;">
+                            This docs page is pinned to the live server base URL.
+                        </div>
+                    </div>
+
+                    <div class="kpi">
+                        <div class="label">Auth Header</div>
+                        <div class="value">Authorization: Bearer &lt;token&gt;</div>
+                        <div class="small" style="margin-top:6px;">
+                            Protected endpoints return <b>401</b> if the token is missing/invalid.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sep"></div>
+
+                <h2>Seeded Test Data</h2>
+                <div class="small">
+                    <ul style="margin:8px 0 0 18px;">
+                        <li><span class="value">5</span> fake drivers (phone + 4-digit PIN)</li>
+                        <li><span class="value">Safety Reminder</span> (broadcast)</li>
+                        <li><span class="value">Route Change</span> (targeted to <span class="value">+15550000001</span> and <span class="value">+15550000002</span>)</li>
+                        <li><span class="value">MOTD</span> (10 broadcast messages)</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <strong>Intended testing flow</strong>
+                    <div class="small">
+                        1) Login → 2) Fetch messages → 3) Acknowledge message → 4) Send GPS ping.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Start -->
+            <section class="card" id="quickstart">
+                <div class="cardHeader">
+                    <h2>Quick Start</h2>
+                    <div class="small">Copy/paste friendly examples. Replace <span class="value">&lt;token&gt;</span> after login.</div>
+                </div>
+
+                <div class="codeWrap" data-tabs="quickstart">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="curl">cURL</button>
+                        <button class="tab" data-tab="js">JavaScript (fetch)</button>
+                        <button class="tab" data-tab="ps">PowerShell</button>
+                        <button class="copyBtn" type="button" data-copy="curl">Copy</button>
+                    </div>
+
+                    <pre data-pane="curl"><code id="qsCurl"># Loading…</code></pre>
+                    <pre data-pane="js" style="display:none;"><code id="qsJs">// Loading…</code></pre>
+                    <pre data-pane="ps" style="display:none;"><code id="qsPs"># Loading…</code></pre>
+                </div>
+            </section>
+
+            <!-- Postman -->
+            <section class="card" id="postman">
+                <div class="cardHeader">
+                    <h2>Postman Setup</h2>
+                    <div class="small">Works the same for local or live — just change <span class="value">base_url</span>.</div>
+                </div>
+
+                <div class="grid2">
+                    <div class="card" style="margin:0;background:rgba(0,0,0,.18);border-radius:var(--radius);">
+                        <h2 style="margin-bottom:10px;">Environment</h2>
+                        <div class="small">
+                            Create an environment (example: <span class="value">TOADMobile</span>) with:
+                            <ul style="margin:8px 0 0 18px;">
+                                <li><span class="value">base_url</span> = <span class="value" id="postmanBase">(loading)</span></li>
+                                <li><span class="value">token</span> = (empty)</li>
+                            </ul>
+                        </div>
+
+                        <div class="sep"></div>
+
+                        <h2 style="margin-bottom:10px;">Login request Tests</h2>
+                        <div class="codeWrap">
+                            <div class="tabs">
+                                <span class="small" style="padding-left:4px;">Store token automatically</span>
+                                <button class="copyBtn" type="button" data-copy-target="#pmTest">Copy</button>
+                            </div>
+                            <pre><code id="pmTest">let json = pm.response.json();
 pm.environment.set("token", json.token);</code></pre>
+                        </div>
 
-            <div class="small" style="margin-top:10px;">
-                For protected endpoints set header:
-                <div class="value" style="display:inline-block;margin-top:6px;">Authorization: Bearer {{token}}</div>
+                        <div class="small" style="margin-top:10px;">
+                            Then for protected endpoints add header:
+                            <div class="value" style="display:inline-block;margin-top:6px;">Authorization: Bearer {{token}}</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin:0;background:rgba(0,0,0,.18);border-radius:var(--radius);">
+                        <h2 style="margin-bottom:10px;">Sanity check</h2>
+                        <div class="small">
+                            If you see <b>401 Unauthenticated</b>, confirm:
+                            <ul style="margin:8px 0 0 18px;">
+                                <li>Token exists in environment</li>
+                                <li>Header uses <span class="value">Bearer</span></li>
+                                <li>Token contains the <span class="value">|</span> separator (Sanctum)</li>
+                            </ul>
+                        </div>
+
+                        <div class="note" style="margin-top:12px;">
+                            <strong>Tip</strong>
+                            <div class="small">
+                                In Postman, do <b>not</b> use “Auth” tab auto modes unless you verify the header was actually sent.
+                                The simplest is to add the header manually.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Endpoints -->
+            <section class="card" id="endpoints">
+                <div class="cardHeader">
+                    <h2>Endpoints</h2>
+                    <div class="small">Examples below match your current docs behavior (PIN login → Bearer token → protected routes).</div>
+                </div>
+
+                <div class="endpoint" id="ep-login" style="margin-top:12px;">
+                    <div class="epTop">
+                        <div class="epLeft">
+                            <span class="method mPOST">POST</span>
+                            <span class="path">/api/toadmobile/login</span>
+                        </div>
+                        <span class="badge public">Public</span>
+                    </div>
+
+                    <div class="epBody">
+                        <p class="epDesc">Login with <b>phone</b> + 4-digit <b>PIN</b>. Returns a Sanctum Bearer token.</p>
+
+                        <table>
+                            <thead>
+                            <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td><span class="value">phone</span></td>
+                                <td class="tType">string</td>
+                                <td class="tReq"><span class="req">required</span></td>
+                                <td class="tNote">E.164 formatted phone (example: <span class="value">+15550000001</span>)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="value">pin</span></td>
+                                <td class="tType">string</td>
+                                <td class="tReq"><span class="req">required</span></td>
+                                <td class="tNote">4-digit PIN as string (example: <span class="value">"1234"</span>)</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <details>
+                            <summary><span class="chev">▶</span> Examples <span class="summaryHint">cURL • fetch • PowerShell</span></summary>
+
+                            <div class="codeWrap" data-tabs="login">
+                                <div class="tabs">
+                                    <button class="tab active" data-tab="curl">cURL</button>
+                                    <button class="tab" data-tab="js">JavaScript (fetch)</button>
+                                    <button class="tab" data-tab="ps">PowerShell</button>
+                                    <button class="copyBtn" type="button" data-copy="curl">Copy</button>
+                                </div>
+
+                                <pre data-pane="curl"><code id="exLoginCurl"># Loading…</code></pre>
+                                <pre data-pane="js" style="display:none;"><code id="exLoginJs">// Loading…</code></pre>
+                                <pre data-pane="ps" style="display:none;"><code id="exLoginPs"># Loading…</code></pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="endpoint" id="ep-messages" style="margin-top:12px;">
+                    <div class="epTop">
+                        <div class="epLeft">
+                            <span class="method mGET">GET</span>
+                            <span class="path">/api/toadmobile/messages</span>
+                        </div>
+                        <span class="badge auth">Bearer token required</span>
+                    </div>
+
+                    <div class="epBody">
+                        <p class="epDesc">
+                            Returns all <b>broadcast</b> messages + <b>targeted</b> messages assigned to this driver.
+                            Each message includes <span class="value">acknowledged</span>.
+                        </p>
+
+                        <table>
+                            <thead>
+                            <tr><th>Header</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td><span class="value">Accept</span></td>
+                                <td class="tType">string</td>
+                                <td class="tReq"><span class="req">required</span></td>
+                                <td class="tNote">Use <span class="value">application/json</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="value">Authorization</span></td>
+                                <td class="tType">string</td>
+                                <td class="tReq"><span class="req">required</span></td>
+                                <td class="tNote"><span class="value">Bearer &lt;token&gt;</span> (Sanctum token includes <span class="value">|</span>)</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <details>
+                            <summary><span class="chev">▶</span> Examples <span class="summaryHint">cURL • fetch • PowerShell</span></summary>
+
+                            <div class="codeWrap" data-tabs="messages">
+                                <div class="tabs">
+                                    <button class="tab active" data-tab="curl">cURL</button>
+                                    <button class="tab" data-tab="js">JavaScript (fetch)</button>
+                                    <button class="tab" data-tab="ps">PowerShell</button>
+                                    <button class="copyBtn" type="button" data-copy="curl">Copy</button>
+                                </div>
+
+                                <pre data-pane="curl"><code id="exMsgCurl"># Loading…</code></pre>
+                                <pre data-pane="js" style="display:none;"><code id="exMsgJs">// Loading…</code></pre>
+                                <pre data-pane="ps" style="display:none;"><code id="exMsgPs"># Loading…</code></pre>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <div class="endpoint" id="ep-docs" style="margin-top:12px;">
+                    <div class="epTop">
+                        <div class="epLeft">
+                            <span class="method mGET">GET</span>
+                            <span class="path">/api/toadmobile/docs</span>
+                        </div>
+                        <span class="badge public">Public</span>
+                    </div>
+
+                    <div class="epBody">
+                        <p class="epDesc">
+                            JSON docs used by this page.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card" id="livejson">
+                <div class="cardHeader">
+                    <h2>Live JSON Source</h2>
+                    <div class="small">This page fetches the JSON below to confirm routing + status.</div>
+                </div>
+
+                <div class="grid2" style="margin-top:12px;">
+                    <div class="kpi">
+                        <div class="label">JSON endpoint</div>
+                        <div class="value" id="jsonEndpoint">(loading)</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="label">HTTP status</div>
+                        <div class="value" id="httpStatus">(loading)</div>
+                    </div>
+                </div>
+
+                <div class="codeWrap" style="margin-top:12px;">
+                    <div class="tabs">
+                        <span class="small" style="padding-left:4px;">Raw JSON</span>
+                        <button class="copyBtn" type="button" data-copy-target="#rawJson">Copy</button>
+                    </div>
+                    <pre><code id="rawJson">{}</code></pre>
+                </div>
+            </section>
+
+            <section class="card" id="powershell">
+                <div class="cardHeader">
+                    <h2>PowerShell Full Flow (Windows)</h2>
+                </div>
+                <div class="codeWrap" style="margin-top:12px;">
+                    <div class="tabs">
+                        <span class="small" style="padding-left:4px;">PowerShell</span>
+                        <button class="copyBtn" type="button" data-copy-target="#psFlow">Copy</button>
+                    </div>
+                    <pre><code id="psFlow"># Loading…</code></pre>
+                </div>
+            </section>
+
+            <section class="card" id="problems">
+                <div class="cardHeader">
+                    <h2>Common Problems</h2>
+                </div>
+                <ul style="margin:10px 0 0 18px;">
+                    <li><b>401 Unauthenticated</b>: token missing or wrong. Sanctum tokens must include <span class="value">|</span> like <span class="value">1|abc...</span>.</li>
+                    <li><b>422 Validation</b>: payload missing required fields or bad types (lat/lon must be numbers).</li>
+                </ul>
+            </section>
+
+            <div class="foot">
+                TOADMobile API Docs • Built for fast copy/paste testing (local + live)
             </div>
-
-            <div class="sep"></div>
-
-            <h2>Live JSON Source</h2>
-            <div class="small">This page is backed by:</div>
-            <div class="value" id="jsonEndpoint">/api/toadmobile/docs</div>
-            <pre><code id="rawJson">{}</code></pre>
-        </div>
+        </main>
     </div>
-
-    <div class="card" style="margin-top:14px;">
-        <h2>Endpoints</h2>
-
-        <div class="endpoint">
-            <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                    <span class="method mPOST">POST</span>
-                    <span class="path">/api/toadmobile/login</span>
-                </div>
-                <div class="small">Public</div>
-            </div>
-            <div class="small" style="margin-top:8px;">
-                Login with phone + 4-digit PIN. Returns Bearer token.
-            </div>
-            <pre><code>{
-  "phone": "+15550000001",
-  "pin": "1234"
-}</code></pre>
-            <div class="small" style="margin-top:10px;">Example response:</div>
-            <pre><code>{
-  "token": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "driver": {
-    "id": 1,
-    "name": "Test Driver 1",
-    "phone": "+15550000001"
-  }
-}</code></pre>
-        </div>
-
-        <div class="endpoint">
-            <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                    <span class="method mGET">GET</span>
-                    <span class="path">/api/toadmobile/messages</span>
-                </div>
-                <div class="small">Bearer token required</div>
-            </div>
-            <div class="small" style="margin-top:8px;">
-                Returns all broadcast messages + targeted messages assigned to this driver.
-                Each message includes <span class="value">acknowledged</span>.
-            </div>
-            <pre><code># Headers
-Accept: application/json
-Authorization: Bearer &lt;token&gt;</code></pre>
-            <div class="small" style="margin-top:10px;">Example response:</div>
-            <pre><code>{
-  "messages": [
-    {
-      "id": 1,
-      "title": "Safety Reminder",
-      "body": "Wear PPE at all times while on site.",
-      "severity": "warning",
-      "broadcast": true,
-      "created_at": "2026-02-05T17:37:55+00:00",
-      "acknowledged": false
-    },
-    {
-      "id": 2,
-      "title": "Route Change",
-      "body": "Do NOT enter Gate B. Use Gate A only until further notice.",
-      "severity": "critical",
-      "broadcast": false,
-      "created_at": "2026-02-05T17:37:55+00:00",
-      "acknowledged": false
-    },
-    {
-      "id": 10,
-      "title": "MOTD",
-      "body": "Embrace the void; conquer the code.",
-      "severity": "info",
-      "broadcast": true,
-      "acknowledged": false
-    }
-  ]
-}</code></pre>
-        </div>
-
-        <div class="endpoint">
-            <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                    <span class="method mPOST">POST</span>
-                    <span class="path">/api/toadmobile/messages/{messageId}/ack</span>
-                </div>
-                <div class="small">Bearer token required</div>
-            </div>
-            <div class="small" style="margin-top:8px;">
-                Driver acknowledges an alert/message. Creates an audit record (who/when/where).
-            </div>
-            <pre><code>{
-  "ack_at": "2026-02-05T10:10:10Z",
-  "lat": 40.1772,
-  "lon": 44.5035,
-  "speed": 12.4,
-  "direction": 90,
-  "battery": 67.2,
-  "elevation": 980.5,
-  "meta": {
-    "device": "android",
-    "app_ver": "1.0.0"
-  }
-}</code></pre>
-            <div class="small" style="margin-top:10px;">Example response:</div>
-            <pre><code>{
-  "ok": true,
-  "ack": {
-    "id": 1,
-    "message_id": 1,
-    "driver_id": 1,
-    "ack_at": "2026-02-05T10:10:10+00:00"
-  }
-}</code></pre>
-        </div>
-
-        <div class="endpoint">
-            <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                    <span class="method mPOST">POST</span>
-                    <span class="path">/api/toadmobile/gps</span>
-                </div>
-                <div class="small">Bearer token required</div>
-            </div>
-            <div class="small" style="margin-top:8px;">
-                Mobile app sends GPS points. Server inserts into <span class="value">gps_tracks</span>.
-            </div>
-            <pre><code>{
-  "payload": {
-    "fix_at": "2026-02-05T10:15:00Z",
-    "lat": 40.1772,
-    "lon": 44.5035,
-    "speed": 15,
-    "direction": 110,
-    "battery": 66.9,
-    "elevation": 979.1
-  }
-}</code></pre>
-            <div class="small" style="margin-top:10px;">Example response:</div>
-            <pre><code>{
-  "ok": true,
-  "id": 1
-}</code></pre>
-        </div>
-
-        <div class="endpoint">
-            <div class="row" style="justify-content:space-between;">
-                <div class="row">
-                    <span class="method mGET">GET</span>
-                    <span class="path">/api/toadmobile/docs</span>
-                </div>
-                <div class="small">Public</div>
-            </div>
-            <div class="small" style="margin-top:8px;">
-                JSON docs used by this page. Helpful for programmatic integration.
-            </div>
-        </div>
-
-    </div>
-
-    <div class="card" style="margin-top:14px;">
-        <h2>PowerShell Testing (Windows)</h2>
-        <div class="small">PowerShell uses <span class="value">Invoke-WebRequest</span>. Example below shows full flow.</div>
-        <pre><code># 1) LOGIN
-$login = Invoke-WebRequest `
-  -Uri "http://127.0.0.1:8000/api/toadmobile/login" `
-  -Method POST `
-  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json" } `
-  -Body '{"phone":"+15550000001","pin":"1234"}' `
-  -UseBasicParsing
-
-$token = ($login.Content | ConvertFrom-Json).token
-"TOKEN=$token"
-
-# 2) GET MESSAGES
-(Invoke-WebRequest `
-  -Uri "http://127.0.0.1:8000/api/toadmobile/messages" `
-  -Method GET `
-  -Headers @{ "Accept"="application/json"; "Authorization"="Bearer $token" } `
-  -UseBasicParsing
-).Content
-
-# 3) ACK MESSAGE ID 1
-(Invoke-WebRequest `
-  -Uri "http://127.0.0.1:8000/api/toadmobile/messages/1/ack" `
-  -Method POST `
-  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json"; "Authorization"="Bearer $token" } `
-  -Body '{"ack_at":"2026-02-05T10:10:10Z","lat":40.1772,"lon":44.5035}' `
-  -UseBasicParsing
-).Content
-
-# 4) GPS PING
-(Invoke-WebRequest `
-  -Uri "http://127.0.0.1:8000/api/toadmobile/gps" `
-  -Method POST `
-  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json"; "Authorization"="Bearer $token" } `
-  -Body '{"payload":{"fix_at":"2026-02-05T10:15:00Z","lat":40.1772,"lon":44.5035,"speed":15,"direction":110,"battery":66.9,"elevation":979.1}}' `
-  -UseBasicParsing
-).Content</code></pre>
-    </div>
-
-    <div class="card" style="margin-top:14px;">
-        <h2>Common Problems</h2>
-        <ul>
-            <li><b>401 Unauthenticated</b>: token missing or wrong. Sanctum tokens must include <span class="value">|</span> like <span class="value">1|abc...</span>.</li>
-            <li><b>Postman token not sent</b>: add header manually: <span class="value">Authorization: Bearer &lt;token&gt;</span> or use environment + Tests script to store token.</li>
-            <li><b>422 Validation</b>: payload missing required fields or bad types (lat/lon must be numbers).</li>
-        </ul>
-    </div>
-
 </div>
 
 <script>
-    function guessApiBase(){ return location.origin + "/api"; }
+    // ✅ Pinned base URL (as requested)
+    // This forces docs to show and use:
+    // https://api.sandbox.voldhaul.com/toadmobile/api/
+    function guessApiBase() {
+        return "https://api.sandbox.voldhaul.com/toadmobile/api";
+    }
 
-    async function loadLiveJson(){
-        const pill = document.getElementById('statusPill');
-        const apiBase = guessApiBase();
-        document.getElementById('baseUrl').textContent = apiBase;
-        const jsonUrl = apiBase + "/toadmobile/docs";
+    function setStatus(kind, text) {
+        const pill = document.getElementById("statusPill");
+        const statusText = document.getElementById("statusText");
+        statusText.textContent = text;
+        pill.className = "pill " + (kind || "");
+    }
 
-        try{
-            const res = await fetch(jsonUrl, { headers: { "Accept": "application/json" } });
-            const text = await res.text();
-            document.getElementById('rawJson').textContent = text;
+    async function copyText(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+            return true;
+        }
+    }
 
-            if(!res.ok){
-                pill.textContent = "Failed (" + res.status + ")";
-                pill.className = "pill bad";
-                return;
-            }
+    function wireTabs(scopeEl) {
+        const tabs = scopeEl.querySelectorAll(".tab");
+        if (!tabs.length) return;
 
-            pill.textContent = "Loaded";
-            pill.className = "pill ok";
+        const panes = scopeEl.querySelectorAll("[data-pane]");
+        const copyBtn = scopeEl.querySelector(".copyBtn[data-copy]");
+        let active = "curl";
 
-            // Also fill quick start
-            document.getElementById('quickStart').textContent =
-                `# 1) LOGIN
-curl -X POST "${apiBase}/toadmobile/login" \\
+        function setActive(name) {
+            active = name;
+            tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+            panes.forEach(p => p.style.display = (p.dataset.pane === name ? "" : "none"));
+            if (copyBtn) copyBtn.dataset.copy = name;
+        }
+
+        tabs.forEach(t => t.addEventListener("click", () => setActive(t.dataset.tab)));
+        setActive(active);
+
+        if (copyBtn) {
+            copyBtn.addEventListener("click", async () => {
+                const pane = scopeEl.querySelector(`[data-pane="${active}"] code`);
+                if (!pane) return;
+                const ok = await copyText(pane.textContent);
+                copyBtn.textContent = ok ? "Copied" : "Copy";
+                setTimeout(() => (copyBtn.textContent = "Copy"), 900);
+            });
+        }
+    }
+
+    function wireCopyButtons() {
+        document.querySelectorAll(".copyBtn[data-copy-target]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const sel = btn.getAttribute("data-copy-target");
+                const el = document.querySelector(sel);
+                if (!el) return;
+                const ok = await copyText(el.textContent);
+                btn.textContent = ok ? "Copied" : "Copy";
+                setTimeout(() => (btn.textContent = "Copy"), 900);
+            });
+        });
+    }
+
+    function fillExamples(apiBase) {
+        const loginUrl = `${apiBase}/toadmobile/login`;
+        const msgUrl   = `${apiBase}/toadmobile/messages`;
+        const ackUrl   = `${apiBase}/toadmobile/messages/1/ack`;
+        const gpsUrl   = `${apiBase}/toadmobile/gps`;
+
+        document.getElementById("qsCurl").textContent =
+            `# 1) LOGIN
+curl -X POST "${loginUrl}" \\
   -H "Accept: application/json" \\
   -H "Content-Type: application/json" \\
   -d '{"phone":"+15550000001","pin":"1234"}'
 
 # 2) GET MESSAGES
-curl -X GET "${apiBase}/toadmobile/messages" \\
+curl -X GET "${msgUrl}" \\
   -H "Accept: application/json" \\
   -H "Authorization: Bearer <token>"
 
-# 3) ACK MESSAGE
-curl -X POST "${apiBase}/toadmobile/messages/1/ack" \\
+# 3) ACK MESSAGE ID 1
+curl -X POST "${ackUrl}" \\
   -H "Accept: application/json" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer <token>" \\
   -d '{"ack_at":"2026-02-05T10:10:10Z","lat":40.1772,"lon":44.5035}'
 
 # 4) GPS PING
-curl -X POST "${apiBase}/toadmobile/gps" \\
+curl -X POST "${gpsUrl}" \\
   -H "Accept: application/json" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer <token>" \\
   -d '{"payload":{"fix_at":"2026-02-05T10:15:00Z","lat":40.1772,"lon":44.5035,"speed":15,"direction":110,"battery":66.9,"elevation":979.1}}'`;
-        }catch(e){
-            pill.textContent = "Error";
-            pill.className = "pill bad";
-            document.getElementById('rawJson').textContent = String(e);
+
+        document.getElementById("qsJs").textContent =
+            `const loginRes = await fetch("${loginUrl}", {
+  method: "POST",
+  headers: { "Accept": "application/json", "Content-Type": "application/json" },
+  body: JSON.stringify({ phone: "+15550000001", pin: "1234" })
+});
+const { token } = await loginRes.json();
+
+const messagesRes = await fetch("${msgUrl}", {
+  headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+});
+console.log(await messagesRes.json());`;
+
+        document.getElementById("qsPs").textContent =
+            `# 1) LOGIN
+$login = Invoke-WebRequest \`
+  -Uri "${loginUrl}" \`
+  -Method POST \`
+  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json" } \`
+  -Body '{"phone":"+15550000001","pin":"1234"}' \`
+  -UseBasicParsing
+
+$token = ($login.Content | ConvertFrom-Json).token
+"TOKEN=$token"
+
+# 2) GET MESSAGES
+(Invoke-WebRequest \`
+  -Uri "${msgUrl}" \`
+  -Method GET \`
+  -Headers @{ "Accept"="application/json"; "Authorization"="Bearer $token" } \`
+  -UseBasicParsing
+).Content`;
+
+        // Endpoint example blocks (minimal, but functional)
+        const el = (id, txt) => { const n = document.getElementById(id); if(n) n.textContent = txt; };
+
+        el("exLoginCurl",
+            `curl -X POST "${loginUrl}" \\
+  -H "Accept: application/json" \\
+  -H "Content-Type: application/json" \\
+  -d '{"phone":"+15550000001","pin":"1234"}'`);
+
+        el("exLoginJs",
+            `const res = await fetch("${loginUrl}", {
+  method: "POST",
+  headers: { "Accept": "application/json", "Content-Type": "application/json" },
+  body: JSON.stringify({ phone: "+15550000001", pin: "1234" })
+});
+console.log(await res.json());`);
+
+        el("exLoginPs",
+            `Invoke-WebRequest \`
+  -Uri "${loginUrl}" \`
+  -Method POST \`
+  -Headers @{ "Content-Type"="application/json"; "Accept"="application/json" } \`
+  -Body '{"phone":"+15550000001","pin":"1234"}' \`
+  -UseBasicParsing | Select-Object -ExpandProperty Content`);
+
+        el("exMsgCurl",
+            `curl -X GET "${msgUrl}" \\
+  -H "Accept: application/json" \\
+  -H "Authorization: Bearer <token>"`);
+
+        el("exMsgJs",
+            `const res = await fetch("${msgUrl}", {
+  headers: { "Accept":"application/json", "Authorization":"Bearer " + token }
+});
+console.log(await res.json());`);
+
+        el("exMsgPs",
+            `Invoke-WebRequest \`
+  -Uri "${msgUrl}" \`
+  -Method GET \`
+  -Headers @{ "Accept"="application/json"; "Authorization"="Bearer $token" } \`
+  -UseBasicParsing | Select-Object -ExpandProperty Content`);
+
+        document.getElementById("postmanBase").textContent = apiBase;
+        document.getElementById("psFlow").textContent = document.getElementById("qsPs").textContent;
+    }
+
+    async function loadLiveJson() {
+        setStatus("", "Loading…");
+
+        const apiBase = guessApiBase();
+        const jsonUrl = apiBase + "/toadmobile/docs";
+
+        document.getElementById("baseUrl").textContent = apiBase;
+        document.getElementById("jsonEndpoint").textContent = jsonUrl;
+
+        // Always "Live base" since pinned
+        document.getElementById("envText").textContent = "Live base";
+
+        fillExamples(apiBase);
+
+        try {
+            const res = await fetch(jsonUrl, { headers: { "Accept": "application/json" } });
+            const text = await res.text();
+
+            document.getElementById("rawJson").textContent = text;
+            document.getElementById("httpStatus").textContent = `${res.status} ${res.ok ? "OK" : "ERROR"}`;
+
+            if (!res.ok) {
+                setStatus("bad", `Failed (${res.status})`);
+                return;
+            }
+            setStatus("ok", "Loaded");
+        } catch (e) {
+            document.getElementById("rawJson").textContent = String(e);
+            document.getElementById("httpStatus").textContent = "Error";
+            setStatus("bad", "Error");
         }
     }
 
-    document.getElementById('reloadBtn').addEventListener('click', loadLiveJson);
+    document.querySelectorAll(".codeWrap[data-tabs]").forEach(wireTabs);
+    wireCopyButtons();
+
+    document.getElementById("reloadBtn").addEventListener("click", loadLiveJson);
+
+    document.getElementById("copyBaseBtn").addEventListener("click", async () => {
+        const base = document.getElementById("baseUrl").textContent || "";
+        const ok = await copyText(base);
+        const btn = document.getElementById("copyBaseBtn");
+        btn.textContent = ok ? "Copied" : "Copy Base URL";
+        setTimeout(() => (btn.textContent = "Copy Base URL"), 900);
+    });
+
     loadLiveJson();
 </script>
 </body>
