@@ -9,6 +9,38 @@ use Illuminate\Http\Request;
 
 class MessagesController extends Controller
 {
+    /**
+     * List messages visible to the authenticated driver.
+     *
+     * Functionality:
+     * - Returns active messages only.
+     * - Honors scheduling windows:
+     *      starts_at must be null or <= now
+     *      expires_at must be null or >= now
+     * - Includes:
+     *      1) broadcast messages
+     *      2) targeted messages assigned to the current driver
+     * - Limits the result set to the latest 100 messages.
+     * - Also computes whether each message has been acknowledged
+     *   by the current driver.
+     *
+     * Response example:
+     * {
+     *   "messages": [
+     *     {
+     *       "id": 1,
+     *       "title": "Safety Reminder",
+     *       "body": "Wear PPE at all times while on site.",
+     *       "severity": "warning",
+     *       "broadcast": true,
+     *       "starts_at": null,
+     *       "expires_at": null,
+     *       "created_at": "2026-02-05T23:25:07+00:00",
+     *       "acknowledged": true
+     *     }
+     *   ]
+     * }
+     */
     public function index(Request $request)
     {
         $driver = $request->user();
@@ -30,6 +62,7 @@ class MessagesController extends Controller
             ->limit(100)
             ->get();
 
+        // Build a quick lookup list of message IDs already acknowledged by this driver.
         $ackedIds = MobileMessageAcknowledgement::where('fake_driver_id', $driver->id)
             ->whereIn('mobile_message_id', $messages->pluck('id'))
             ->pluck('mobile_message_id')
@@ -50,6 +83,23 @@ class MessagesController extends Controller
         ]);
     }
 
+    /**
+     * Acknowledge a message as the authenticated driver.
+     *
+     * Functionality:
+     * - Validates optional acknowledgement metadata.
+     * - Confirms the message is visible to this driver:
+     *      - either broadcast
+     *      - or specifically assigned to them
+     * - Stores or updates a single acknowledgement row per
+     *   (mobile_message_id, fake_driver_id)
+     * - Returns a compact acknowledgement payload
+     *
+     * Important:
+     * - updateOrCreate ensures idempotent behavior.
+     * - Re-acknowledging the same message updates the same row.
+     * - Optional telemetry can be captured at acknowledgement time.
+     */
     public function acknowledge(Request $request, int $messageId)
     {
         $driver = $request->user();

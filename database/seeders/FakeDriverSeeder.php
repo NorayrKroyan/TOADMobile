@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Hash;
 
 class FakeDriverSeeder extends Seeder
 {
+    /**
+     * Seed test drivers for the mobile API.
+     *
+     * Functionality:
+     * - Creates or updates a known list of test drivers.
+     * - Stores PIN securely using Hash::make().
+     * - Ensures is_active is true for testing.
+     *
+     * updateOrCreate is used so the seeder can be safely re-run.
+     */
     public function run(): void
     {
         $drivers = [
